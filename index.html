@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yılbaşı Ağacı Sürprizi</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Inter fontunu tüm sayfaya uygula */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0A1931; /* Koyu mavi, kış teması */
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden; 
+            position: relative;
+        }
+
+        /* --- KAR YAĞIŞI CSS BAŞLANGIÇ --- */
+        .snow-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10; 
+            overflow: hidden;
+        }
+
+        .snowflake {
+            position: absolute;
+            background-image: url('https://i.imgur.com/qsbzmyO.png'); /* Yeni yıldız görseli */
+            background-size: contain;
+            background-repeat: no-repeat;
+            opacity: 0.8;
+            /* Parlaklık (Glow) efekti */
+            filter: drop-shadow(0 0 5px rgba(255, 255, 100, 0.9)); 
+            animation: fall linear infinite;
+        }
+
+        /* YILDIZ DÜŞÜŞ ANİMASYONU DÜZELTİLDİ */
+        @keyframes fall {
+            0% { 
+                transform: translateY(-10vh); 
+                opacity: 0; 
+            } 
+            1% { 
+                opacity: 0.8; /* Hızlı fade-in */
+            }
+            99% { 
+                opacity: 0.8; 
+            }
+            100% { 
+                transform: translateY(105vh); /* Ekranı terk ettiğinden emin ol */
+                opacity: 0; 
+            } 
+        }
+        /* --- KAR YAĞIŞI CSS BİTİŞ --- */
+
+        /* Ağaç ve süsün etkileşimli görünümü */
+        .ornament-button {
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+            top: 25%; 
+            left: 50%;
+            z-index: 20; 
+        }
+        .ornament-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.7);
+        }
+        
+        /* Ağacın mobil görünümde taşmasını engelleme */
+        #christmas-tree {
+            max-width: 100%;
+            height: auto;
+            max-height: 70vh; 
+        }
+
+        /* KAR TOPU YUMUŞAK GİRİŞ ANIMASYONU */
+        @keyframes snowball-in {
+            0% {
+                transform: scale(0.5) translateY(-50vh);
+                opacity: 0;
+            }
+            100% {
+                transform: scale(1) translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .snowball-in-animation {
+            animation: snowball-in 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+        }
+
+        .snowball-out-animation {
+             transition: transform 0.4s ease-in, opacity 0.4s ease-in;
+             transform: scale(0.5) translateY(50vh) !important;
+             opacity: 0 !important;
+        }
+
+        /* Mektup içeriği için yumuşak geçiş */
+        .letter-text {
+            transition: opacity 0.5s ease;
+        }
+
+    </style>
+</head>
+<body class="p-4">
+
+    <!-- KAR YAĞIŞI ALANI (Kar taneleri JS ile dinamik olarak oluşturulacak) -->
+    <div class="snow-container" id="snow-container">
+        <!-- Yıldızlar buraya eklenecek -->
+    </div>
+
+    <!-- Geri Sayım Sayacı -->
+    <div id="countdown-timer" class="text-center mb-6 z-20 p-2 rounded-lg bg-red-600 bg-opacity-80 shadow-lg border-2 border-yellow-300">
+        <h2 class="text-xs sm:text-sm font-light text-white italic">YENİ YILA KALAN SÜRE</h2>
+        <p id="countdown-display" class="text-2xl sm:text-4xl font-extrabold text-yellow-300 mt-1">Yükleniyor...</p>
+    </div>
+
+    <!-- Ana Konteyner -->
+    <div class="relative w-full max-w-sm mx-auto p-4 bg-white bg-opacity-10 backdrop-blur-sm rounded-xl shadow-2xl z-20">
+        <h1 class="text-2xl font-bold text-center text-yellow-300 mb-6">🎄 Canım Melikeme Özel Ağaç 🎁</h1>
+        
+        <!-- Ağaç Görseli -->
+        <div class="relative w-full">
+            <img 
+                id="christmas-tree"
+                src="https://i.imgur.com/GajCc3r.jpeg" 
+                onerror="this.src='https://placehold.co/400x600/38A169/ffffff?text=A%C4%9EACI+Y%C3%9CKLEME+HATASI'"
+                alt="Yılbaşı Ağacı" 
+                class="w-full h-auto rounded-lg shadow-lg"
+            />
+
+            <!-- Süs (Buton) Görseli - Tıklandığında mektup açılır -->
+            <button 
+                id="ornament-btn"
+                class="ornament-button absolute -translate-x-1/2 -translate-y-1/2 p-0 rounded-full border-4 border-yellow-400 focus:outline-none ring-4 ring-red-500 ring-opacity-70"
+                onclick="openLetter()"
+                aria-label="Sürpriz Mektubu Aç"
+            >
+                <img 
+                    src="https://i.imgur.com/gqBk2al.jpeg" 
+                    onerror="this.src='https://placehold.co/60x60/D53F8C/ffffff?text=S%C3%9CS%20Y%C3%9CKLEME+HATASI'"
+                    alt="Sürpriz Süs" 
+                    class="w-16 h-16 object-cover rounded-full"
+                />
+            </button>
+        </div>
+    </div>
+
+    <!-- Mektup (Modal) -->
+    <div 
+        id="letter-modal" 
+        class="fixed inset-0 bg-black bg-opacity-75 hidden items-center justify-center p-4 z-50 transition-opacity duration-300 opacity-0" 
+        onclick="if(event.target.id === 'letter-modal') closeLetter()"
+    >
+        
+        <!-- Süzülme Animasyonu uygulanacak ana içerik alanı -->
+        <div 
+            class="max-w-md w-full relative cursor-pointer" 
+            id="letter-content" 
+        >
+            
+            <!-- 1. Aşama: Sürpriz Görseli -->
+            <img 
+                id="surprise-image"
+                src="https://i.imgur.com/Rv26wGO.jpeg" 
+                onerror="this.src='https://placehold.co/500x700/D53F8C/ffffff?text=S%C3%9CRPR%C4%B0Z%20G%C3%96RSEL%20HATASI'"
+                alt="Yılbaşı Sürprizi Çerçevesi" 
+                class="w-full h-auto object-contain rounded-lg shadow-2xl transition-opacity duration-500"
+            />
+            
+            <!-- 2. Aşama: Mektup İçeriği -->
+            <div 
+                id="letter-text-container"
+                class="letter-text absolute inset-0 p-4 sm:p-8 flex flex-col justify-center items-center text-center opacity-0 pointer-events-none"
+            >
+                
+                <!-- Kapatma Butonu (Mektup metni açıkken görünür) -->
+                <button 
+                    class="absolute top-2 right-2 text-white hover:text-red-300 text-3xl font-bold z-20 transition-colors"
+                    onclick="closeLetter(event)"
+                    aria-label="Mektubu Kapat"
+                >
+                    &times;
+                </button>
+
+                <!-- Mektup Yazısı Alanı -->
+                <div class="bg-white bg-opacity-95 p-6 rounded-lg shadow-xl max-w-xs mx-auto text-sm sm:text-base">
+                    <h2 class="text-2xl sm:text-3xl font-serif font-bold text-red-600 mb-4 text-center">Uzaktan Yılbaşı Dileği</h2>
+                    
+                    <!-- Kaydırılabilir içerik kutusu. -->
+                    <div class="prose max-w-none text-gray-700 leading-relaxed space-y-3 max-h-72 overflow-y-auto pr-2 text-left">
+                        <p>
+                            Bu yilbasi da geldi biliyor musun aradaki tum mesafelere ragmen seninle yanimdaymisin gibi kutluyorum bu gunu sen benim gokyuzumdeki en parlak yildizsin hatta evrendeki en parlak yildiz sirius gibi parliyorsun oyle guzel oyle goz alici ki seni gormesem bile isigin hep uzerime vuruyor seni ne kadar cok sevyrm biliyormusun bunu kelimelerle anlatmak imkansiz seni anlatmaya ne benim sozlerim yeter ne de bu dunyanin siirleri
+                        </p>
+                        <p>
+                            Sen benim icin oyle ozel oyle degerli bir varliksinki seni evrenden dilemek icin kac gece yildizlara baktim kac gece dualar ettim bilmiyorm ama sonunda o dilegim gercek oldu sen benim susum sen benim hayatiminin en parlak rengisin sen benim ilk ve en guzel yilbasi hediyemsin bu dunyada evrenden isteyebilecegim en mukemmel ve en guzel sey sensin
+                        </p>
+                        <p>
+                            Aramizdaki bu kilometreler hicbir zaman kalbimizdeki mesafelere donusmedi sen benden ne kadar uzakta olursan ol ruhum hep senin yaninda atiyor her gun takvimden bir yaprak koparirken sana kavusacagim gunu hayal ediyorum biliyor musun telefonumun ekraninda bile senin o gozlerinde kayboldum sanki her baktigimda icimde sicacik bir his yayiliyor o gozler benim yuvam benim en guzel siginagim senin sesini duymak senin guzel yuzunu bir an gormek butun gunun yorgunlugunu aliyor sanki
+                        </p>
+                        <p>
+                            Bu ozlem bazen cok yakiyor ama biliyorum ki bu ozlem askjmz i celiklestiren bir ates cnku uzakta olmak sana olan bagliligimi daha da guclendiriyor seni ne kadar cok sevdigimi ve sensiz ne kadar eksik kaldigimi her an hatirlatiyor sen benim en buyuk sansimsin kalbimin icindeki en sicak atessin gozlerimdeki en parlak isiksin seninle her sey tam anlamiyla yerini buluyor
+                        </p>
+                        <p>
+                            Yeni bir yila girerken tek dilegim aradaki mesafelerin bir an once kapanmasi seni yeniden oyle siki siki kucaklamak istiyorum ki sanki hic ayrilmamisiz gibi hissetmek istiyorum seninle gecen bir saniye bile bin yila bedel seninle tanismak seninle bu yola cikmak hayatimin en dogru karariydi askim
+                        </p>
+                        <p>
+                            Bazen seni ne kadar cok sevyrm diye dusunuyorum ve buna bir cevap bulamiyorum cnku bu askin bir siniri yok bir tarifi yok sadece yasanmasi gereken buyuk ve tarifsiz bir duygu sni o kadar cok sevyrm ki kelimeler yetersiz kaliyor bu yuzden bazen sadece susup ekrandan optugum anlar oluyor o zaman anliyorsun degil mi her seyi o zaman anliyorsun kalbimin senin icin nasil attigini
+                        </p>
+                        <p>
+                            Sen benim dunyamdaki en ozel renk en essiz melodi sin canim sen bana bakarken sanki evrendeki en parlak yildiz sirius gibi parliyorsun oyle guzel oyle goz alici ki bazen sni izlemeye doyamiyorum senin bakisin her seyi anlamli kiliyor bana hayatin ne kadar kiymetli oldugunu hatirlatiyor Sen sadece benim degil butun dunyanin gordugu en guzel mucizesin seni sevyrm demek bile yetmiyor askjmz o kadar buyuk ki bu dunyadaki tum dillerdeki tum iltifatlara layiksin sen her guzel sozu hak ediyorsun
+                        </p>
+                        <p>
+                            Unutma melikem kilometreler sadece bir sayi kalplerimiz her zaman yanyana atiyor bu yeni yilda da askjmz daha da guclensin daha da buyusun istiyorum cnku sen benim her seysim seninle kurdugum hayallere her gun bir yenisini ekliyorum ve o hayallerin her biri seninle yan yana geldigimiz anlarla dolu
+                        </p>
+                        <p class="text-right font-semibold italic text-red-500 pt-4">
+                            Sana olan askim hic bitmeyecek hep cogalacak sonsuza kadar kalbim sadece sni fisildayacak bu yeni yilda da uzaktan bile olsa benim icin en ozel ve en kiymetli sensin seni cok sevyrm iyi ki varsin iyi ki benimsin
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Müzik Kutusu (Fon Müziği Kontrolü) -->
+    <div class="fixed bottom-4 left-4 z-20">
+        <!-- Buraya telifsiz bir yılbaşı müziği (mp3) linki eklemelisiniz. Şu an örnek bir audio etiketi mevcut. -->
+        <audio id="background-music" loop>
+            <source src="SES_DOSYASI_LINKI_BURAYA.mp3" type="audio/mpeg">
+            Tarayıcınız ses öğesini desteklemiyor.
+        </audio>
+        <button 
+            id="music-toggle-btn"
+            onclick="toggleMusic()"
+            class="p-3 rounded-full bg-red-600 text-white shadow-xl hover:bg-red-700 transition-colors focus:outline-none focus:ring-4 focus:ring-yellow-500"
+            aria-label="Müziği Başlat/Durdur"
+        >
+             <!-- Lucide/Font Awesome yerine inline SVG kullanıldı -->
+            <svg id="play-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+            <svg id="pause-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6 hidden"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+        </button>
+        <p class="text-xs text-yellow-300 mt-1 text-center">Müzik</p>
+    </div>
+
+    <script>
+        // Firebase değişkenleri (kullanılmasa bile mevcut ortam için tutulur)
+        // Düzeltme: initialAuthToken ataması düzeltildi
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null; 
+
+        // --- Kar Tanesi Oluşturma İşlevi (Dinamik ve Yoğun) ---
+        function createSnowflakes(count) {
+            const container = document.querySelector('.snow-container');
+            
+            for (let i = 0; i < count; i++) {
+                const snowflake = document.createElement('div');
+                snowflake.classList.add('snowflake');
+                
+                // Rastgele boyut (10px ile 30px arası)
+                const size = Math.random() * 20 + 10; 
+                snowflake.style.width = `${size}px`;
+                snowflake.style.height = `${size}px`;
+
+                // Rastgele başlangıç konumu (X ekseninde)
+                snowflake.style.left = `${Math.random() * 100}vw`; 
+                
+                // Rastgele bir başlangıç Y konumu atayarak animasyonun hemen başlamasını sağla
+                snowflake.style.top = `-${Math.random() * 100}vh`;
+
+                // Rastgele animasyon süresi (8s ile 25s arası)
+                snowflake.style.animationDuration = `${Math.random() * 17 + 8}s`; 
+                
+                // Rastgele animasyon gecikmesi
+                snowflake.style.animationDelay = `${Math.random() * 15}s`; 
+                
+                // Görselin opaklığını hafifçe değiştir
+                snowflake.style.opacity = `${Math.random() * 0.4 + 0.6}`; 
+                
+                // Parlaklık tonunu hafifçe sarı/beyaz arasında varyasyon yap
+                snowflake.style.filter = `drop-shadow(0 0 5px hsla(60, 100%, ${Math.random() * 30 + 70}%, 0.9))`;
+
+
+                container.appendChild(snowflake);
+            }
+        }
+
+        // --- Geri Sayım Sayacı İşlevi ---
+        // Yeni yıla geri sayım için hedef tarih (Gelecek yılın 1 Ocak'ı)
+        const countdownTarget = new Date(new Date().getFullYear() + 1, 0, 1).getTime(); 
+        const countdownDisplay = document.getElementById('countdown-display');
+
+        function updateCountdown() {
+            if (!countdownDisplay) return; // Element bulunamazsa çalışmayı durdur.
+
+            const now = new Date().getTime();
+            const distance = countdownTarget - now;
+
+            if (distance < 0) {
+                countdownDisplay.innerHTML = "Mutlu Yıllar! 🎉";
+                return;
+            }
+
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            countdownDisplay.innerHTML = `${days}G ${hours}S ${minutes}D ${seconds}S`;
+        }
+
+        // --- Müzik Kutusu İşlevi ---
+        const music = document.getElementById('background-music');
+        const playIcon = document.getElementById('play-icon');
+        const pauseIcon = document.getElementById('pause-icon');
+
+        function toggleMusic() {
+            if (!music) return;
+            
+            if (music.paused) {
+                music.play().catch(error => {
+                    console.error("Müzik çalınamadı. Kullanıcı etkileşimi gerekiyor.", error);
+                });
+                playIcon.classList.add('hidden');
+                pauseIcon.classList.remove('hidden');
+            } else {
+                music.pause();
+                playIcon.classList.remove('hidden');
+                pauseIcon.classList.add('hidden');
+            }
+        }
+
+        /**
+         * 2 saniye sonra mektup metnini gösterir (Yumuşak Geçiş).
+         */
+        function showLetterText() {
+            const surpriseImage = document.getElementById('surprise-image');
+            const letterText = document.getElementById('letter-text-container');
+            
+            // Görselin opaklığını sıfırla (gizle)
+            surpriseImage.classList.add('opacity-0');
+
+            // Mektup metnini görünür yap (Yumuşak geçiş için opacity sınıfı kullanılıyor)
+            letterText.classList.add('opacity-100', 'pointer-events-auto');
+            letterText.classList.remove('opacity-0', 'pointer-events-none');
+        }
+
+
+        /**
+         * Mektup (Modal) penceresini açar.
+         * Kar topu süzülme animasyonunu başlatır ve 2 sn sonra metne geçişi tetikler.
+         */
+        function openLetter() {
+            const modal = document.getElementById('letter-modal');
+            const content = document.getElementById('letter-content');
+            const surpriseImage = document.getElementById('surprise-image');
+            const letterText = document.getElementById('letter-text-container');
+            
+            // 1. Modalı görünür yap
+            modal.classList.remove('hidden');
+            
+            // Kapatma animasyon sınıflarını temizle ve modalı getir
+            content.classList.remove('snowball-out-animation');
+            modal.classList.add('flex', 'opacity-100');
+
+            // 2. Süzülme animasyonunu başlat
+            content.classList.add('snowball-in-animation');
+
+            // 3. İçerik ve Görseli Başlangıç Durumuna Getir (Sadece görsel görünür)
+            surpriseImage.classList.remove('opacity-0');
+            letterText.classList.remove('opacity-100', 'pointer-events-auto');
+            letterText.classList.add('opacity-0', 'pointer-events-none');
+            
+            // 4. 2 saniye sonra otomatik olarak mektup metnine geç
+            setTimeout(showLetterText, 2000); 
+        }
+
+        /**
+         * Kapatma butonu tıklandığında veya modal arka planına tıklandığında modalı kapatır.
+         */
+        function closeLetter(event) {
+             // Olayın yayılmasını durdurarak modalın anında kapanmasını engelle (Kapatma butonu için)
+             if (event) { event.stopPropagation(); } 
+
+            const modal = document.getElementById('letter-modal');
+            const content = document.getElementById('letter-content');
+            
+            // Açılış animasyon sınıfını kaldır
+            content.classList.remove('snowball-in-animation');
+
+            // Kapanış animasyonu sınıfını ekle
+            content.classList.add('snowball-out-animation');
+
+            // Geçiş tamamlandıktan sonra modalı tamamen gizle
+            setTimeout(() => {
+                modal.classList.remove('flex', 'opacity-100');
+                modal.classList.add('hidden');
+                // Sınıfları sonraki açılış için tamamen temizle
+                content.classList.remove('snowball-out-animation');
+            }, 400); // CSS transition süresi ile eşleşmeli
+        }
+        
+        // Mektup içeriği alanına tıklamayı engeller, sadece otomatik geçiş çalışır.
+        document.getElementById('letter-content').onclick = function(event) {
+            // Tıklama olayının modalın dışına yayılmasını ve kapatma olayını tetiklemesini engeller.
+            event.stopPropagation();
+        };
+        
+        // --- Sayfa Yüklendiğinde Başlatılacaklar ---
+        window.onload = function() {
+            // Geri sayımı başlat (Hemen başlar ve her saniye güncellenir)
+            setInterval(updateCountdown, 1000);
+            updateCountdown(); 
+            
+            // 40 adet parlayan yıldız/kar tanesi oluştur
+            createSnowflakes(40); 
+        };
+
+    </script>
+</body>
+</html>
+
